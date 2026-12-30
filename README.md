@@ -3,7 +3,7 @@
 本仓库用于 nubia Pad Pro（代号 `qvanise`，型号 `PQ83P02`；Qualcomm SM8650 骁龙 8 Gen 3 / Adreno 750 / 16 GiB RAM / 512 GiB UFS）的 **iPadOS** 移植。
 对应 iPadOS 线，与 macOS 线完全隔离；所有上传物按 `iPadOS` 前缀命名，避免与 macOS 线混淆。
 
-> 最后更新：2026-12-30 16:10 GMT+8
+> 最后更新：2026-12-30 16:24 GMT+8（本轮阶段收尾，后续构建留待下次）
 
 ## 1. 路线与硬约束
 
@@ -23,7 +23,9 @@
 | `iPadOS-SYNC.md` | 命名、排除项与安全边界细则 |
 | `README.md` | 本文件，iPadOS 线总览与接续说明 |
 
-## 3. 当前进度（2026-12-30 16:10）
+## 3. 当前进度（2026-12-30 16:24 阶段收尾）
+
+**本轮已收尾，设备侧零触碰**（仍为 HyperOS 17 在线，无刷写、无 `fastboot boot`），Mac 端停在官方 `unixnu prelink` 全绿。
 
 **已完成**
 - Mac mini 独立工作区 `/Users/chuzu/qvanise-ipad-work/` 建立：UniXNU 本地树（含 feeds 与子模块）+ NT01 iPadOS 板级文本树；前置阻塞（feed BOM / `source_revision`、Xcode 27.2 `-Werror`、root policies 验证头、Ath12kWifi pinned 必需源、`startup.c` NT01 诊断块、板级 `inputs/` 路径）全部处理完毕。
@@ -36,12 +38,12 @@
 - 另一个关键差异是 Mac 侧 `kits/XnuPrelink/fixtures/` 误用 `fileset-24A446-v57ap-symbols.json` 而缺少 `fileset-24A446-qvanise-symbols.json`，导致 matcher 签名不同、43 处符号无法配对；同步正确证据后 matcher 签名 `9c501ac9...` 与 WSL 完全一致。
 - 当前官方 prelink 采用 WSL 已验证的 native kernel（SHA `8b6e8b05...`），在 Mac 上按官方命令复现出逐字节一致的 `kernel.macho`。
 
-**未开始**
-- Apple 派生 233 MB `manifest.bin` / `hashes.bin`（按 UniXNU 原生流程从苹果 CDN 生成）
-- dry-run/预检全绿后的真实 `build kernel` → `package` / `firmware` / `payload` / `bootimg`（boot.img < 96 MiB）
-- 真机单次 `fastboot boot` 验证（需单独授权）
+**后续再跑（本轮未做，勿当作已完成）**
+1. Apple 派生 233 MB `manifest.bin` / `hashes.bin`（在 Mac 上按 UniXNU 原生流程直连苹果 CDN 生成；Apple 版权文件严禁上传 GitHub）
+2. 真实 `build kernel` → `package` / `firmware` / `payload` / `bootimg`（NT01 `boot_a`/`boot_b` 各 96 MiB，boot.img 必须 < 96 MiB）
+3. 真机单次 `fastboot boot` 验证（需用户单独授权；DSU 写入与真机启动均需单独授权）
 
-## 4. Mac 原生复现流程
+## 4. Mac 原生复现与接续防坑
 
 ```bash
 # 环境：Mac mini（Apple Silicon）、Xcode 27.2、zsh
@@ -50,12 +52,17 @@ cd /Users/chuzu/qvanise-ipad-work/UniXNU
 ./unixnu defconfig sheng_ipados27_defconfig
 ./unixnu tree
 ./unixnu build kernel --dry-run -D /Users/chuzu/qvanise-ipad-work/device
-# prelink 通过后：
+# 注意：--dry-run 会用 Apple clang 21 重链并覆盖已验证 native kernel；
+# 重跑官方 prelink 前先从 inputs/ 恢复 native kernel（SHA256 前缀 8b6e8b05）：
+cp /Users/chuzu/qvanise-ipad-work/inputs/iPadOS-wsl-native.macho \
+   /Users/chuzu/qvanise-ipad-work/UniXNU/out/qvanise/ipados-27.0.1-24A446/sheng_ipados27/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf
 ./unixnu prelink -D /Users/chuzu/qvanise-ipad-work/device
+# 后续阶段：
 ./unixnu build kernel -D /Users/chuzu/qvanise-ipad-work/device
 ```
 
 环境变量由构建脚本注入：`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`、`UNIXNU_ROOT`、`UNIXNU_DEVICE`、`UNIXNU_EDK2`、`UNIXNU_UNIQUE_CHIP_ID`（从本机安全目录读取，不入库）。
+不要改全局 `-Os`、局部优化或对齐选项去追 WSL 代码体积，也不要放宽 prelink 回归检查标准；`kits/XnuPrelink/fixtures/` 必须保留 `fileset-24A446-qvanise-symbols.json`。
 
 ## 5. 同步与上传约定
 
