@@ -8,7 +8,7 @@
 
 ## 1. 路线与硬约束
 
-- **推进顺序**：本项目按既定计划**优先推进 macOS 线**（见 [`allenrachel618/qvanise-macos`](https://github.com/allenrachel618/qvanise-macos)，目前已通过单次 `fastboot boot` 在真机启动至 XNU 内核并输出内核日志）。macOS 线稳定跑通后，再在原生 Apple Silicon Mac mini 上按同样的干净原生流程构建 iPadOS 并发布到本仓库。
+- **推进顺序**：本项目按既定计划**优先推进 macOS 线**（见 [`allenrachel618/qvanise-macos`](https://github.com/allenrachel618/qvanise-macos)，macOS 已在 NT01 真机 RAM 启动进入 8 核 XNU 用户态 `/sbin/launchd` 并挂载本地 UFS APFS 根卷与 Data 卷）。macOS 线稳定跑通后，再在原生 Apple Silicon Mac mini 上按同样的干净原生流程构建 iPadOS 并发布到本仓库。
 - **并行隔离**：iPadOS 线只在 Mac mini 独立目录 `/Users/chuzu/qvanise-ipad-work/` 操作；不修改 macOS 线 `/Users/chuzu/qvanise-work/`，不触碰平板 USB 与设备状态。
 - **设备安全**：真机验证默认只做经授权的单次 `fastboot boot` 内存启动（NT01 `boot_a`/`boot_b` 物理容量为 96 MiB，大镜像严禁刷入 boot 分区）；未经授权不刷写分区、不擦除、不切槽、不修改 GPT 或工程 ABL。iPadOS 的 DSU 写入 / `fastboot boot` 需单独授权。
 - **目标基线**：iPadOS 27.0.1（`24A446`），XNU 12377.121.6，arm64e，16 KiB 页（`sheng_ipados27_defconfig`）；板级参数以适配 NT01（SM8650、`qvanisePkg`）的配置为准（注意上游部分仓库默认分支的 `board.toml` 是 sheng SM8550 配置，不可直接混用）。
