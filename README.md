@@ -59,3 +59,9 @@ cd /Users/chuzu/qvanise-ipad-work/UniXNU
 - **微云（产物）**：根目录 `iPadOS-qvanise/`，文件名统一 `iPadOS-` 前缀（如 `iPadOS-device-tree-20261230.tar.gz`）；上传在 Mac 端执行（zsh 环境 token，实测约 820 KB/s）。
 - **排除项**：token/凭据、含密码的交接文档（`*HANDOVER*`）、Apple 版权 IPSW/系统卷、厂商专有固件二进制、构建输出与缓存。
 - **接续入口**：新会话先读本机 `IPADOS-HANDOVER-2026-12-30.md` 与 `HANDOVER-DeepSeek.md`（含 Mac SSH、工具链、网络坑与防误判清单）；这两份文档含本机敏感信息，不上传云端。
+
+## 6. Mac 原生重跑结果（2026-12-30 13:56）
+
+- 已从 WSL 精确转移 Ath12k pinned 必需源（16.6 MB，linux commit `458c6079` / freebsd `95719d8a`）、`startup.c` NT01 诊断块（117 行，v16–v26 符号）、`DarwinBoot.efi`（50 KB）与 `fileset-reference` 内核（16.3 MB）；Mac 侧 `board.toml` 两处 WSL 绝对路径已改为 `inputs/` 本地路径。
+- `unixnu build kernel --dry-run` 已通过全部归档/组件与 XNU 内核编译链接（`mach.development.bcm2837` built，无未定义符号），推进到 `prelink`。
+- **当前卡点**：Xcode 27.2（Apple clang 21.0.0）生成内核 28,575,936 B，比 WSL 工具链基线 28,074,280 B 大 501,656 B；`fileset_layout.py` 判定 `code_end=0xfffffff00b864000 > data_va=0xfffffff00b834000`（excess `0x30000`）。属工具链版本导致的段布局溢出，非源码错误。为节省热点流量，暂不下载对齐的旧版 Xcode 工具链。
