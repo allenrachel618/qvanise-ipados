@@ -2,6 +2,7 @@
 
 本仓库用于 nubia Pad Pro（代号 `qvanise`，型号 `PQ83P02`；Qualcomm SM8650 骁龙 8 Gen 3 / Adreno 750 / 16 GiB RAM / 512 GiB UFS）的 **iPadOS** 移植。
 对应 iPadOS 线，与 macOS 线完全隔离；所有上传物按 `iPadOS` 前缀命名，避免与 macOS 线混淆。
+联系方式：1017014456@qq.com
 
 > 最后更新：2026-12-30 16:24 GMT+8（本轮阶段收尾，后续构建留待下次）
 
